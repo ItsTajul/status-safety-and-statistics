@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Status, Safety, and Statistics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17121f; --surface:#241c30; --paper:#efeaf5; --dim:#a79cc0; --dot:#4f4160;
+    --accent:#9a72c9; --accent-soft:#6b4f8a; --line:#3a2e4a;
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){ --ink:#efeaf5; --surface:#e2d9ee; --paper:#1f1830; --dim:#6c6080; --dot:#c9bdd9; --accent:#6b4f9c; --accent-soft:#9a72c9; --line:#d3c6e3; }
+  }
+  :root[data-theme="dark"]{ --ink:#17121f; --surface:#241c30; --paper:#efeaf5; --dim:#a79cc0; --dot:#4f4160; --accent:#9a72c9; --accent-soft:#6b4f8a; --line:#3a2e4a; }
+  html{box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+  *,*::before,*::after{box-sizing:inherit;}
+  body{ margin:0; background:var(--ink); color:var(--paper); font-family:'IBM Plex Sans',sans-serif; }
+  h2{ font-family:'Source Serif 4',serif; font-weight:600; font-size:clamp(1.6rem,3.4vw,2.3rem); margin:0 0 .9rem; }
+  p{ line-height:1.6; }
+  a{ color:var(--accent); }
+
+  .readbar{ position:fixed; top:0; left:0; height:3px; width:0%; background:var(--accent); z-index:60; }
+
+  .titleblock{ max-width:760px; margin:0 auto; padding:9vh 6vw 6vh; text-align:center; }
+  .titleblock .kicker{ color:var(--accent); font-size:.85rem; margin:0; }
+  .titleblock h1{ font-family:'Source Serif 4',serif; font-weight:700; font-size:clamp(2.1rem,5.5vw,3.4rem); margin:.4rem 0; }
+  .titleblock .dek{ color:var(--dim); font-size:clamp(1rem,2vw,1.2rem); max-width:46ch; margin:.6rem auto 1.2rem; }
+  .titleblock .byline{ color:var(--dim); font-size:.85rem; letter-spacing:.02em; }
+
+  .wrap{ position:relative; height:680vh; }
+  .sticky{ position:sticky; top:0; height:100vh; overflow:hidden; }
+  canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; cursor:default; }
+  .hud{ position:absolute; left:0; right:0; top:34%; transform:translateY(-50%); padding:0 6vw; text-align:center; pointer-events:none; }
+  .num{ font-family:'Source Serif 4',serif; font-weight:700; font-size:clamp(2.8rem,10vw,6.2rem); color:var(--accent); line-height:1; margin:0; transition:opacity .15s ease; }
+  .label{ font-size:clamp(1.05rem,2.4vw,1.4rem); color:var(--paper); max-width:30ch; margin:1.1rem auto 0; line-height:1.5; transition:opacity .15s ease; }
+  .scale{ position:absolute; left:calc(5vw + env(safe-area-inset-left,0px)); top:calc(4vh + env(safe-area-inset-top,0px)); text-align:left; font-size:.8rem; color:var(--dim); max-width:220px; line-height:1.4; }
+  .scale .sw{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--accent); margin-right:.5em; vertical-align:middle; }
+  .hint{ position:absolute; left:0; right:0; bottom:calc(1.2vh + env(safe-area-inset-bottom,0px)); text-align:center; font-size:.72rem; color:var(--dim); opacity:.7; transition:opacity .5s ease; }
+  .hint.hidden{ opacity:0; }
+  .progress{ position:absolute; right:calc(4vw + env(safe-area-inset-right,0px)); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:.5rem; }
+  .progress span{ width:5px; height:5px; border-radius:50%; background:var(--line); }
+  .progress span.on{ background:var(--accent); }
+  @media (prefers-reduced-motion: reduce){ .num,.label{ transition:none; } }
+
+  nav{ position:sticky; top:0; z-index:5; background:color-mix(in srgb, var(--ink) 92%, transparent); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); display:flex; gap:1.4rem; padding:.9rem 6vw; overflow-x:auto; }
+  nav a{ color:var(--dim); text-decoration:none; font-size:.85rem; white-space:nowrap; border-bottom:2px solid transparent; padding-bottom:.2rem; }
+  nav a:hover{ color:var(--paper); border-color:var(--accent); }
+
+  .section{ max-width:680px; margin:0 auto; padding:5.5rem 6vw 1rem; scroll-margin-top:4rem; }
+  .section + .section{ padding-top:4rem; }
+  .embed-break + .section{ padding-top:1rem; }
+  .section .kicker{ color:var(--dim); font-size:.85rem; margin:0 0 .4rem; }
+  .stat-row{ display:flex; gap:1.6rem; flex-wrap:wrap; margin:1.6rem 0; }
+  .stat{ background:var(--surface); border:1px solid var(--line); padding:1rem 1.2rem; border-radius:3px; flex:1 1 140px; transition:border-color .15s ease, transform .15s ease; }
+  .stat:hover{ border-color:var(--accent); transform:translateY(-2px); }
+  .stat b{ display:block; font-family:'Source Serif 4',serif; font-size:1.5rem; color:var(--accent); }
+  .stat span{ color:var(--dim); font-size:.85rem; }
+
+  .embed-break{ max-width:1180px; margin:1rem auto 3.2rem; padding:0 4vw; }
+  .embed-wrap{ border:1px solid var(--line); border-radius:4px; overflow:hidden; background:var(--surface); }
+  .flourish-embed{ display:block; min-height:460px; }
+  .embed-fallback{ padding:.6rem 1rem; font-size:.85rem; border-top:1px solid var(--line); }
+
+  .pullquote{ font-family:'Source Serif 4',serif; font-size:1.3rem; line-height:1.45; color:var(--paper); border-left:3px solid var(--accent); padding:.1rem 0 .1rem 1.2rem; margin:2rem 0; }
+  .pullquote cite{ display:block; font-style:normal; font-family:'IBM Plex Sans',sans-serif; font-size:.8rem; color:var(--dim); margin-top:.7rem; }
+
+  details{ border-bottom:1px solid var(--line); padding:1rem 0; }
+  details summary{ cursor:pointer; font-family:'Source Serif 4',serif; font-size:1.1rem; font-weight:600; list-style:none; }
+  details summary::-webkit-details-marker{ display:none; }
+  details summary::before{ content:"+ "; color:var(--accent); }
+  details[open] summary::before{ content:"\2013 "; }
+  details p{ margin:.7rem 0 0; color:var(--dim); }
+  .resource{ background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:1.1rem 1.3rem; margin:1rem 0; transition:border-color .15s ease; }
+  .resource:hover{ border-color:var(--accent); }
+  .resource h3{ font-family:'Source Serif 4',serif; font-size:1.05rem; margin:0 0 .4rem; }
+  .resource p{ margin:.2rem 0; color:var(--dim); font-size:.92rem; }
+  .note{ font-size:.82rem; color:var(--dim); border-left:2px solid var(--accent); padding-left:.8rem; margin:1.6rem 0; }
+  footer{ max-width:680px; margin:0 auto; padding:2rem 6vw 5rem; color:var(--dim); font-size:.82rem; }
+</style>
+</head>
+<body>
+<div class="readbar" id="readbar"></div>
+
+<header class="titleblock">
+  <p class="kicker">An investigation</p>
+  <h1>Status, Safety, and Statistics</h1>
+  <p class="dek">Understanding immigration enforcement across Missouri and the Midwest</p>
+  <p class="byline">By Md Tajul Islam</p>
+</header>
+
+<div class="wrap" id="wrap">
+  <div class="sticky">
+    <canvas id="c"></canvas>
+    <div class="hud">
+      <p class="num" id="num"></p>
+      <p class="label" id="label">This is one arrest. One record, in one row, of a federal dataset.</p>
+    </div>
+    <div class="scale" id="scale"></div>
+    <div class="hint" id="hint">scroll to continue &middot; hover the dots</div>
+    <div class="progress" id="progress"></div>
+  </div>
+</div>
+
+<nav>
+  <a href="#aaraf">Aaraf's story</a>
+  <a href="#regional">Regional picture</a>
+  <a href="#trend">Trend</a>
+  <a href="#who">Who's arrested</a>
+  <a href="#rights">Know your rights</a>
+  <a href="#resources">Resources</a>
+</nav>
+
+<section class="section" id="aaraf">
+  <p class="kicker">Where this starts</p>
+  <h2>Aaraf's story</h2>
+  <p>Aaraf Ahasan Azad is a graduate student in Springfield &mdash; the Missouri city that, as this project's data later shows, has recorded more ICE arrests than anywhere else in the state. He'd been in the country for about a month, still new enough that most things hadn't become routine yet, when he had his first real encounter with American law enforcement.</p>
+  <p>He and a few of his peers were in a car accident. The other driver, an American citizen, got aggressive, Aaraf says &mdash; the kind of aggression that assumed a group of non-citizens would simply back down rather than push back. They had a dashboard camera running. When police arrived, the facts did the talking: the crash wasn't their fault, and nothing about the investigation ever touched their immigration status at all.</p>
+  <p>The officers, Aaraf says, were cooperative from the start &mdash; the encounter was "very smooth," and if anything, it left him more confident about dealing with police in the future, not less. It's part of why he thinks a guide like this one matters: so students in his position know, going in, that they don't have to be intimidated, and they don't have to give in, when they aren't at fault.</p>
+  <p>His case never touched the dataset this project is built on &mdash; nothing about that day involved ICE. But the question underneath it, how much a moment like that can hinge on status rather than fault, is what the numbers that follow are meant to answer.</p>
+</section>
+
+<section class="section" id="regional">
+  <p class="kicker">The regional picture</p>
+  <h2>Where Missouri sits among its neighbors</h2>
+  <p>Missouri recorded 7,449 ICE arrests across this dataset &mdash; a distinct middle tier. Tennessee recorded roughly three times that number (21,386), and Oklahoma (14,390) and Illinois (12,521) both exceed it as well, along with Arkansas (9,210) and Kentucky (8,364). Kansas (5,273), Iowa (4,204) and Nebraska (4,923) all recorded fewer.</p>
+  <p>Dr. Richard Middleton, a professor of political science and law at UM&ndash;St. Louis, attributes the gap less to raw population than to immigrant population size and political targeting.</p>
+  <blockquote class="pullquote">Enforcement tracked political targets more than raw population &mdash; a jurisdiction with Democratic leadership was more likely to face it, Middleton argues.<cite>&mdash; Dr. Richard Middleton, UM&ndash;St. Louis</cite></blockquote>
+</section>
+<div class="embed-break">
+  <div class="embed-wrap">
+    <div class="flourish-embed flourish-map" data-src="visualisation/30951932"><script src="https://public.flourish.studio/resources/embed.js"></script><noscript><img src="https://public.flourish.studio/visualisation/30951932/thumbnail" width="100%" alt="Map comparing Missouri and its eight bordering states by ICE arrest count" /></noscript></div>
+    <div class="embed-fallback"><a href="https://public.flourish.studio/visualisation/30951932/" target="_blank" rel="noopener">Open the interactive map in a new tab &#8599;</a></div>
+  </div>
+</div>
+
+<section class="section" id="trend">
+  <p class="kicker">The trend over time</p>
+  <h2>How daily arrests have moved since 2022</h2>
+  <p>The dataset runs from October 2022 through August 2026, so 2022 and 2026 are partial years. Day-by-day, the volume of arrests in Missouri hasn't been steady &mdash; it rises and falls with periods of intensified enforcement. The single biggest day recorded 31 arrests, on June 17, 2026.</p>
+</section>
+<div class="embed-break">
+  <div class="embed-wrap">
+    <div class="flourish-embed flourish-chart" data-src="visualisation/30940967"><script src="https://public.flourish.studio/resources/embed.js"></script><noscript><img src="https://public.flourish.studio/visualisation/30940967/thumbnail" width="100%" alt="Chart of daily ICE arrests in Missouri, October 2022 through August 2026" /></noscript></div>
+    <div class="embed-fallback"><a href="https://public.flourish.studio/visualisation/30940967/" target="_blank" rel="noopener">Open the interactive trend chart in a new tab &#8599;</a></div>
+  </div>
+</div>
+
+<section class="section" id="who">
+  <p class="kicker">Who's being arrested</p>
+  <h2>Inside Missouri's arrest records, city by city</h2>
+  <p>Springfield recorded more ICE arrests than any other Missouri city &mdash; 1,539, about 20.7% of the state's total. That's where Aaraf lives. Kansas City (1,070) and St. Louis (816) follow. Columbia, home to Mizzou's international student population, ranks 12th statewide with 82 recorded arrests.</p>
+  <div class="stat-row">
+    <div class="stat"><b>1,539</b><span>Springfield &mdash; 20.7% of MO total</span></div>
+    <div class="stat"><b>1,070</b><span>Kansas City</span></div>
+    <div class="stat"><b>816</b><span>St. Louis</span></div>
+    <div class="stat"><b>82</b><span>Columbia &mdash; ranks 12th</span></div>
+  </div>
+  <p>Each arrest record is also tagged by criminal status &mdash; convicted, pending charges, or non-criminal/other violator. The full breakdown by state is in the chart below.</p>
+</section>
+<div class="embed-break">
+  <div class="embed-wrap">
+    <div class="flourish-embed flourish-survey" data-src="visualisation/30927034"><script src="https://public.flourish.studio/resources/embed.js"></script><noscript><img src="https://public.flourish.studio/visualisation/30927034/thumbnail" width="100%" alt="Survey visualization of individual ICE arrests in Missouri, 2022 to 2026" /></noscript></div>
+    <div class="embed-fallback"><a href="https://public.flourish.studio/visualisation/30927034/" target="_blank" rel="noopener">Open the interactive survey in a new tab &#8599;</a></div>
+  </div>
+</div>
+
+<section class="section" id="rights">
+  <p class="kicker">What students and families should know</p>
+  <h2>Know your rights</h2>
+  <p>Aaraf's own experience, at the start of this piece, is proof that an encounter with police isn't automatically an immigration matter &mdash; and it's exactly the point Dr. Middleton makes about enforcement generally: something specific has to go wrong with a person's status first, not just the presence of an officer.</p>
+  <blockquote class="pullquote">Detaining a student simply for holding F-1 status would not be lawful on its own &mdash; it takes a formal revocation of status first, Middleton says.<cite>&mdash; Dr. Richard Middleton, UM&ndash;St. Louis</cite></blockquote>
+  <p>Neither Mizzou's International Student and Scholar Services (ISSS) nor Dr. Middleton are able to give legal advice on an individual's situation &mdash; both pointed to licensed immigration attorneys for that. What follows is what they could speak to on the record, alongside what Aaraf has lived through himself.</p>
+  <details open>
+    <summary>Can a student be detained on campus just for being on an F-1 or J-1 visa?</summary>
+    <p>No. Middleton says an enforcement action requires the student to have fallen out of status, had their I-20 revoked, and undergone an administrative or judicial action revoking their legal status. It isn't triggered by visa category alone &mdash; which is exactly why Aaraf's own police encounter, unrelated to his status, never became an immigration matter.</p>
+  </details>
+  <details>
+    <summary>What rights does an international student keep, even if detained?</summary>
+    <p>Middleton says non-citizen visa holders retain constitutional protections &mdash; specifically the right to due process and the right to petition for a writ of habeas corpus.</p>
+  </details>
+  <details>
+    <summary>What is a writ of habeas corpus?</summary>
+    <p>It's a centuries-old legal protection that lets someone challenge an unlawful detention in court. Habeas corpus literally means "you shall have the body" &mdash; a judge can order whoever is holding someone to bring them before the court and justify the detention. For international students, it means that even in detention, there's a guaranteed path to have a court review whether that detention is actually lawful.</p>
+  </details>
+  <details>
+    <summary>What should I carry with me day to day?</summary>
+    <p>ISSS advises F-1/J-1 students always carry a valid I-20 or DS-2019, their I-94 record, and a valid passport. Anyone traveling internationally needs a valid visa and a signed I-20/DS-2019 to re-enter the U.S. Aaraf described one tense moment flying during a period when ICE was reportedly assisting with airport screening &mdash; having his documents in order meant that once he actually landed, everything was, in his words, "just normal."</p>
+  </details>
+  <details>
+    <summary>Where do I go with questions about my specific situation?</summary>
+    <p>For status and document questions, ISSS offers walk-in and online advising, or you can email your adviser directly. For questions about legal rights or protections, both ISSS and Middleton recommend a licensed immigration attorney &mdash; ISSS says this isn't something they're able to advise on. Aaraf says ISSS was straightforward with him before a trip back home, encouraging caution without discouraging the trip itself.</p>
+  </details>
+</section>
+
+<section class="section" id="resources">
+  <p class="kicker">Resources</p>
+  <h2>Who to contact</h2>
+  <p>These are the organizations Dr. Middleton named as useful first points of contact. Contact details below were verified in November 2026 &mdash; confirm current hours and intake procedures before printing them in the zine.</p>
+  <div class="resource">
+    <h3>ABA Commission on Immigration</h3>
+    <p>immcenter@americanbar.org &middot; (202) 662-1006</p>
+    <p>1050 Connecticut Ave NW, Suite 400, Washington, DC 20036 &middot; americanbar.org/immigration</p>
+  </div>
+  <div class="resource">
+    <h3>The MICA Project &mdash; St. Louis, MO</h3>
+    <p>(314) 995-6995 &middot; info@mica-project.org &middot; mica-project.org</p>
+    <p>2650 Cherokee St, St. Louis, MO 63118. Offers Know-Your-Rights presentations and low-cost legal services.</p>
+  </div>
+  <div class="resource">
+    <h3>The Clinic at Sharma-Crawford &mdash; Kansas City, MO</h3>
+    <p>(816) 994-2300 &middot; theclinickc.org</p>
+    <p>515 Avenida Cesar E. Chavez, Kansas City, MO 64108. Nonprofit clinic representing low-income clients in removal proceedings.</p>
+  </div>
+  <div class="note">Zine placeholder: the printable version of this "Know Your Rights" section, with a QR code linking back here, slots in below once it's laid out.</div>
+</section>
+
+<footer>Source: deportationdata.org (ICE arrest records, processed). Reporting and analysis by Md Tajul Islam. Interviews: Dr. Richard T. Middleton (UM&ndash;St. Louis); Mizzou International Student and Scholar Services; Aaraf Ahasan Azad.</footer>
+
+<script>
+const steps = [
+  { n: "", label: "This is one arrest. One record, in one row, of a federal dataset.", frac: 0, highlight: 1 },
+  { n: "896,393", label: "That's where we started: 896,393 ICE arrest records logged nationwide, from October 2022 through mid-2026.", frac: 1, highlight: 1 },
+  { n: "10,024", label: "From there, 10,024 turned out to be duplicates — the same arrest episode logged more than once. They drop out of the count.", frac: 1, highlight: 10024/896393 },
+  { n: "86,802", label: "What's left narrows further: 86,802 arrests happened in Missouri and its eight neighboring states — Illinois, Tennessee, Kansas, Oklahoma, Arkansas, Kentucky, Iowa, Nebraska.", frac: 886369/896393, highlight: 86802/886369 },
+  { n: "7,449", label: "And at the center of it: 7,449 were in Missouri alone. That's the number this project is about.", frac: 86802/896393, highlight: 7449/86802 },
+];
+
+const SCALE_PER_DOT = 500;
+const DOT_N = Math.round(896393/SCALE_PER_DOT);
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const wrap = document.getElementById('wrap');
+const numEl = document.getElementById('num');
+const labelEl = document.getElementById('label');
+const scaleEl = document.getElementById('scale');
+const hintEl = document.getElementById('hint');
+const progressEl = document.getElementById('progress');
+const readbarEl = document.getElementById('readbar');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionScale = reduceMotion ? 0.35 : 1;
+
+progressEl.innerHTML = steps.map(()=>'<span></span>').join('');
+const progressDots = [...progressEl.children];
+
+let W,H,DPR;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = canvas.clientWidth; H = canvas.clientHeight;
+  canvas.width = W*DPR; canvas.height = H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const pts = Array.from({length:DOT_N}, () => ({
+  x: Math.random(), y: Math.random(), seed: Math.random()*1000, speed: 0.25+Math.random()*0.5
+}));
+
+const mouse = { x:null, y:null };
+canvas.addEventListener('pointermove', e=>{
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = e.clientX - rect.left; mouse.y = e.clientY - rect.top;
+});
+canvas.addEventListener('pointerleave', ()=>{ mouse.x = null; mouse.y = null; });
+
+function lerp(a,b,t){ return a+(b-a)*t; }
+function clamp(v,lo,hi){ return Math.max(lo, Math.min(hi, v)); }
+function smoothstep(edge0, edge1, x){
+  const t = clamp((x-edge0)/(edge1-edge0||1e-6), 0, 1);
+  return t*t*(3-2*t);
+}
+
+let stepFloat = 0;
+let hasScrolled = false;
+
+function updateReadBar(){
+  const h = document.documentElement;
+  const total = (h.scrollHeight||document.body.scrollHeight) - h.clientHeight;
+  const pct = total > 0 ? (window.scrollY/total*100) : 0;
+  readbarEl.style.width = clamp(pct,0,100)+'%';
+}
+
+function computeProgress(){
+  updateReadBar();
+  const rect = wrap.getBoundingClientRect();
+  const total = wrap.offsetHeight - window.innerHeight;
+  let progress = total > 0 ? -rect.top/total : 0;
+  progress = clamp(progress, 0, 1);
+  stepFloat = progress * (steps.length - 1);
+  if (progress > 0.01 && !hasScrolled){ hasScrolled = true; hintEl.classList.add('hidden'); }
+}
+window.addEventListener('scroll', computeProgress, { passive:true });
+
+function currentFrac(){
+  const i0 = Math.floor(stepFloat);
+  const i1 = Math.min(i0+1, steps.length-1);
+  const t = stepFloat - i0;
+  return {
+    frac: lerp(steps[i0].frac, steps[i1].frac, t),
+    highlight: lerp(steps[i0].highlight, steps[i1].highlight, t)
+  };
+}
+
+function updateHud(){
+  const nearest = Math.round(stepFloat);
+  const dist = Math.abs(stepFloat - nearest);
+  const opacity = clamp(1 - dist*1.5, 0, 1);
+  numEl.textContent = steps[nearest].n;
+  labelEl.textContent = steps[nearest].label;
+  numEl.style.display = nearest === 0 ? 'none' : '';
+  numEl.style.opacity = opacity;
+  labelEl.style.opacity = opacity;
+  scaleEl.innerHTML = nearest === 0
+    ? ''
+    : `<span class="sw"></span>each dot here stands for about ${SCALE_PER_DOT} arrests`;
+  progressDots.forEach((d,i)=> d.classList.toggle('on', i===nearest));
+}
+
+function draw(t_now){
+  ctx.clearRect(0,0,W,H);
+  const { frac, highlight } = currentFrac();
+  const dotColor = getComputedStyle(document.documentElement).getPropertyValue('--dot').trim();
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  const cx = W/2, cy = H*0.47;
+  const band = 55;
+  const time = t_now/1000;
+
+  const soloAlpha = clamp(1 - stepFloat, 0, 1);
+  if (soloAlpha > 0.01){
+    const breathe = 1 + Math.sin(time*1.6)*0.12*motionScale;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 15*breathe, 0, Math.PI*2);
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = soloAlpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  const activeCountF = frac * DOT_N;
+  const highlightCountF = activeCountF * highlight;
+
+  for (let i=0;i<DOT_N;i++){
+    const p = pts[i];
+    const aliveAlpha = smoothstep(activeCountF+band/2, activeCountF-band/2, i);
+    if (aliveAlpha < 0.01) continue;
+    const hiAlpha = smoothstep(highlightCountF+band/2, highlightCountF-band/2, i);
+
+    const baseX = 24 + p.x * (W-48);
+    const baseY = H*0.58 + p.y * (H*0.4);
+    const jitterX = Math.sin(time*p.speed + p.seed) * 7 * motionScale;
+    const jitterY = Math.cos(time*p.speed*0.8 + p.seed) * 7 * motionScale;
+    const fallY = (1-aliveAlpha) * 70;
+    const px = baseX+jitterX, py = baseY+jitterY+fallY;
+
+    let r = 1.7 + hiAlpha*1.2 + (hiAlpha>0.5 ? Math.sin(time*2+p.seed)*0.4 : 0);
+    let a = aliveAlpha * (hiAlpha > 0.5 ? 1 : 0.55);
+
+    if (mouse.x !== null){
+      const d = Math.hypot(px-mouse.x, py-mouse.y);
+      if (d < 90){
+        const boost = (1 - d/90);
+        r += boost*2.2;
+        a = Math.min(1, a + boost*0.6);
+      }
+    }
+
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI*2);
+    ctx.fillStyle = hiAlpha > 0.5 ? accent : dotColor;
+    ctx.globalAlpha = a;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function frame(t_now){
+  computeProgress();
+  updateHud();
+  draw(t_now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
