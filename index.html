@@ -6,88 +6,14 @@
 <title>Status, Safety, and Statistics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --ink:#17121f; --surface:#241c30; --paper:#efeaf5; --dim:#a79cc0; --dot:#4f4160;
-    --accent:#9a72c9; --accent-soft:#6b4f8a; --line:#3a2e4a;
-  }
-  @media (prefers-color-scheme: light){
-    :root:not([data-theme="dark"]){ --ink:#efeaf5; --surface:#e2d9ee; --paper:#1f1830; --dim:#6c6080; --dot:#c9bdd9; --accent:#6b4f9c; --accent-soft:#9a72c9; --line:#d3c6e3; }
-  }
-  :root[data-theme="dark"]{ --ink:#17121f; --surface:#241c30; --paper:#efeaf5; --dim:#a79cc0; --dot:#4f4160; --accent:#9a72c9; --accent-soft:#6b4f8a; --line:#3a2e4a; }
-  html{box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); scroll-behavior:smooth;}
-  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
-  *,*::before,*::after{box-sizing:inherit;}
-  body{ margin:0; background:var(--ink); color:var(--paper); font-family:'IBM Plex Sans',sans-serif; }
-  h2{ font-family:'Source Serif 4',serif; font-weight:600; font-size:clamp(1.6rem,3.4vw,2.3rem); margin:0 0 .9rem; }
-  p{ line-height:1.6; }
-  a{ color:var(--accent); }
-
-  .readbar{ position:fixed; top:0; left:0; height:3px; width:0%; background:var(--accent); z-index:60; }
-
-  .titleblock{ max-width:760px; margin:0 auto; padding:9vh 6vw 6vh; text-align:center; }
-  .titleblock .kicker{ color:var(--accent); font-size:.85rem; margin:0; }
-  .titleblock h1{ font-family:'Source Serif 4',serif; font-weight:700; font-size:clamp(2.1rem,5.5vw,3.4rem); margin:.4rem 0; }
-  .titleblock .dek{ color:var(--dim); font-size:clamp(1rem,2vw,1.2rem); max-width:46ch; margin:.6rem auto 1.2rem; }
-  .titleblock .byline{ color:var(--dim); font-size:.85rem; letter-spacing:.02em; }
-
-  .wrap{ position:relative; height:680vh; }
-  .sticky{ position:sticky; top:0; height:100vh; overflow:hidden; }
-  canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; cursor:default; }
-  .hud{ position:absolute; left:0; right:0; top:34%; transform:translateY(-50%); padding:0 6vw; text-align:center; pointer-events:none; }
-  .num{ font-family:'Source Serif 4',serif; font-weight:700; font-size:clamp(2.8rem,10vw,6.2rem); color:var(--accent); line-height:1; margin:0; transition:opacity .15s ease; }
-  .label{ font-size:clamp(1.05rem,2.4vw,1.4rem); color:var(--paper); max-width:30ch; margin:1.1rem auto 0; line-height:1.5; transition:opacity .15s ease; }
-  .scale{ position:absolute; left:calc(5vw + env(safe-area-inset-left,0px)); top:calc(4vh + env(safe-area-inset-top,0px)); text-align:left; font-size:.8rem; color:var(--dim); max-width:220px; line-height:1.4; }
-  .scale .sw{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--accent); margin-right:.5em; vertical-align:middle; }
-  .hint{ position:absolute; left:0; right:0; bottom:calc(1.2vh + env(safe-area-inset-bottom,0px)); text-align:center; font-size:.72rem; color:var(--dim); opacity:.7; transition:opacity .5s ease; }
-  .hint.hidden{ opacity:0; }
-  .progress{ position:absolute; right:calc(4vw + env(safe-area-inset-right,0px)); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:.5rem; }
-  .progress span{ width:5px; height:5px; border-radius:50%; background:var(--line); }
-  .progress span.on{ background:var(--accent); }
-  @media (prefers-reduced-motion: reduce){ .num,.label{ transition:none; } }
-
-  nav{ position:sticky; top:0; z-index:5; background:color-mix(in srgb, var(--ink) 92%, transparent); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); display:flex; gap:1.4rem; padding:.9rem 6vw; overflow-x:auto; }
-  nav a{ color:var(--dim); text-decoration:none; font-size:.85rem; white-space:nowrap; border-bottom:2px solid transparent; padding-bottom:.2rem; }
-  nav a:hover{ color:var(--paper); border-color:var(--accent); }
-
-  .section{ max-width:680px; margin:0 auto; padding:5.5rem 6vw 1rem; scroll-margin-top:4rem; }
-  .section + .section{ padding-top:4rem; }
-  .embed-break + .section{ padding-top:1rem; }
-  .section .kicker{ color:var(--dim); font-size:.85rem; margin:0 0 .4rem; }
-  .stat-row{ display:flex; gap:1.6rem; flex-wrap:wrap; margin:1.6rem 0; }
-  .stat{ background:var(--surface); border:1px solid var(--line); padding:1rem 1.2rem; border-radius:3px; flex:1 1 140px; transition:border-color .15s ease, transform .15s ease; }
-  .stat:hover{ border-color:var(--accent); transform:translateY(-2px); }
-  .stat b{ display:block; font-family:'Source Serif 4',serif; font-size:1.5rem; color:var(--accent); }
-  .stat span{ color:var(--dim); font-size:.85rem; }
-
-  .embed-break{ max-width:1180px; margin:1rem auto 3.2rem; padding:0 4vw; }
-  .embed-wrap{ border:1px solid var(--line); border-radius:4px; overflow:hidden; background:var(--surface); }
-  .flourish-embed{ display:block; min-height:460px; }
-  .embed-fallback{ padding:.6rem 1rem; font-size:.85rem; border-top:1px solid var(--line); }
-
-  .pullquote{ font-family:'Source Serif 4',serif; font-size:1.3rem; line-height:1.45; color:var(--paper); border-left:3px solid var(--accent); padding:.1rem 0 .1rem 1.2rem; margin:2rem 0; }
-  .pullquote cite{ display:block; font-style:normal; font-family:'IBM Plex Sans',sans-serif; font-size:.8rem; color:var(--dim); margin-top:.7rem; }
-
-  details{ border-bottom:1px solid var(--line); padding:1rem 0; }
-  details summary{ cursor:pointer; font-family:'Source Serif 4',serif; font-size:1.1rem; font-weight:600; list-style:none; }
-  details summary::-webkit-details-marker{ display:none; }
-  details summary::before{ content:"+ "; color:var(--accent); }
-  details[open] summary::before{ content:"\2013 "; }
-  details p{ margin:.7rem 0 0; color:var(--dim); }
-  .resource{ background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:1.1rem 1.3rem; margin:1rem 0; transition:border-color .15s ease; }
-  .resource:hover{ border-color:var(--accent); }
-  .resource h3{ font-family:'Source Serif 4',serif; font-size:1.05rem; margin:0 0 .4rem; }
-  .resource p{ margin:.2rem 0; color:var(--dim); font-size:.92rem; }
-  .note{ font-size:.82rem; color:var(--dim); border-left:2px solid var(--accent); padding-left:.8rem; margin:1.6rem 0; }
-  footer{ max-width:680px; margin:0 auto; padding:2rem 6vw 5rem; color:var(--dim); font-size:.82rem; }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="readbar" id="readbar"></div>
 
 <header class="titleblock">
-  <p class="kicker">An investigation</p>
+  <p class="kicker">Reporting on immigration enforcement</p>
   <h1>Status, Safety, and Statistics</h1>
   <p class="dek">Understanding immigration enforcement across Missouri and the Midwest</p>
   <p class="byline">By Md Tajul Islam</p>
@@ -119,7 +45,7 @@
   <p class="kicker">Where this starts</p>
   <h2>Aaraf's story</h2>
   <p>Aaraf Ahasan Azad is a graduate student in Springfield &mdash; the Missouri city that, as this project's data later shows, has recorded more ICE arrests than anywhere else in the state. He'd been in the country for about a month, still new enough that most things hadn't become routine yet, when he had his first real encounter with American law enforcement.</p>
-  <p>He and a few of his peers were in a car accident. The other driver, an American citizen, got aggressive, Aaraf says &mdash; the kind of aggression that assumed a group of non-citizens would simply back down rather than push back. They had a dashboard camera running. When police arrived, the facts did the talking: the crash wasn't their fault, and nothing about the investigation ever touched their immigration status at all.</p>
+  <p>In a past incident, Aaraf and a few of his peers were riding in the same car when they were involved in a collision. The other driver, an American citizen, got aggressive, Aaraf says &mdash; the kind of aggression that assumed a group of non-citizens would simply back down rather than push back. The car Aaraf was in had a dashboard camera installed and was recording. When police arrived, the facts did the talking: the crash wasn't their fault, and nothing about the investigation ever touched their immigration status at all.</p>
   <p>The officers, Aaraf says, were cooperative from the start &mdash; the encounter was "very smooth," and if anything, it left him more confident about dealing with police in the future, not less. It's part of why he thinks a guide like this one matters: so students in his position know, going in, that they don't have to be intimidated, and they don't have to give in, when they aren't at fault.</p>
   <p>His case never touched the dataset this project is built on &mdash; nothing about that day involved ICE. But the question underneath it, how much a moment like that can hinge on status rather than fault, is what the numbers that follow are meant to answer.</p>
 </section>
@@ -129,7 +55,7 @@
   <h2>Where Missouri sits among its neighbors</h2>
   <p>Missouri recorded 7,449 ICE arrests across this dataset &mdash; a distinct middle tier. Tennessee recorded roughly three times that number (21,386), and Oklahoma (14,390) and Illinois (12,521) both exceed it as well, along with Arkansas (9,210) and Kentucky (8,364). Kansas (5,273), Iowa (4,204) and Nebraska (4,923) all recorded fewer.</p>
   <p>Dr. Richard Middleton, a professor of political science and law at UM&ndash;St. Louis, attributes the gap less to raw population than to immigrant population size and political targeting.</p>
-  <blockquote class="pullquote">Enforcement tracked political targets more than raw population &mdash; a jurisdiction with Democratic leadership was more likely to face it, Middleton argues.<cite>&mdash; Dr. Richard Middleton, UM&ndash;St. Louis</cite></blockquote>
+  <blockquote class="pullquote">Enforcement tracked political targets more than raw population &mdash; a jurisdiction with Democratic leadership was more likely to face it.<cite>&mdash; Dr. Richard Middleton, UM&ndash;St. Louis</cite></blockquote>
 </section>
 <div class="embed-break">
   <div class="embed-wrap">
@@ -173,7 +99,7 @@
   <p class="kicker">What students and families should know</p>
   <h2>Know your rights</h2>
   <p>Aaraf's own experience, at the start of this piece, is proof that an encounter with police isn't automatically an immigration matter &mdash; and it's exactly the point Dr. Middleton makes about enforcement generally: something specific has to go wrong with a person's status first, not just the presence of an officer.</p>
-  <blockquote class="pullquote">Detaining a student simply for holding F-1 status would not be lawful on its own &mdash; it takes a formal revocation of status first, Middleton says.<cite>&mdash; Dr. Richard Middleton, UM&ndash;St. Louis</cite></blockquote>
+  <blockquote class="pullquote">Detaining a student simply for holding F-1 status would not be lawful on its own &mdash; it takes a formal revocation of status first.<cite>&mdash; Dr. Richard Middleton, UM&ndash;St. Louis</cite></blockquote>
   <p>Neither Mizzou's International Student and Scholar Services (ISSS) nor Dr. Middleton are able to give legal advice on an individual's situation &mdash; both pointed to licensed immigration attorneys for that. What follows is what they could speak to on the record, alongside what Aaraf has lived through himself.</p>
   <details open>
     <summary>Can a student be detained on campus just for being on an F-1 or J-1 visa?</summary>
