@@ -12,21 +12,20 @@
 <body>
 <div class="readbar" id="readbar"></div>
 
-<header class="titleblock">
-  <h1>Status, Safety, and Statistics</h1>
-  <p class="dek">Understanding immigration enforcement across Missouri and the Midwest</p>
-  <p class="byline">By <a href="https://blinq.me/LkmM83X9ciY6">Md Tajul Islam</a></p>
-</header>
-
 <div class="wrap" id="wrap">
   <div class="sticky">
+    <header class="titleblock">
+      <h1>Status, Safety, and Statistics</h1>
+      <p class="dek">Understanding immigration enforcement across Missouri and the Midwest</p>
+      <p class="byline">By <a href="https://blinq.me/LkmM83X9ciY6">Md Tajul Islam</a></p>
+    </header>
     <canvas id="c"></canvas>
     <div class="hud">
       <p class="num" id="num"></p>
       <p class="label" id="label">This is one arrest. One record, in one row, of a federal dataset.</p>
     </div>
     <div class="scale" id="scale"></div>
-    <div class="hint" id="hint">scroll to continue &middot; hover the dots</div>
+    <div class="hint" id="hint">Scroll down to continue reading</div>
     <div class="progress" id="progress"></div>
   </div>
 </div>
@@ -131,7 +130,7 @@
   <p>These are the organizations Dr. Middleton named as useful first points of contact. Contact details below were verified in November 2026.</p>
   <div class="resource">
     <h3>ABA Commission on Immigration</h3>
-    <p>immcenter@americanbar.org &middot; (202) 662-1006</p>
+    <p>immcenter@americanbar.org &middot; (202) 662-1000</p>
     <p>1050 Connecticut Ave NW, Suite 400, Washington, DC 20036 &middot; americanbar.org/immigration</p>
   </div>
   <div class="resource">
@@ -164,8 +163,10 @@ const DOT_N = Math.round(896393/SCALE_PER_DOT);
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const wrap = document.getElementById('wrap');
+const titleEl = document.querySelector('.titleblock');
 const numEl = document.getElementById('num');
 const labelEl = document.getElementById('label');
+const hudEl = document.querySelector('.hud');
 const scaleEl = document.getElementById('scale');
 const hintEl = document.getElementById('hint');
 const progressEl = document.getElementById('progress');
@@ -205,7 +206,7 @@ function smoothstep(edge0, edge1, x){
 }
 
 let stepFloat = 0;
-let hasScrolled = false;
+let lastScrollY = window.scrollY;
 
 function updateReadBar(){
   const h = document.documentElement;
@@ -221,7 +222,19 @@ function computeProgress(){
   let progress = total > 0 ? -rect.top/total : 0;
   progress = clamp(progress, 0, 1);
   stepFloat = progress * (steps.length - 1);
-  if (progress > 0.01 && !hasScrolled){ hasScrolled = true; hintEl.classList.add('hidden'); }
+  progressEl.classList.toggle('visible', progress > 0.01);
+  const currentScrollY = window.scrollY;
+  if (progress <= 0.01) {
+    hintEl.classList.remove('hidden');
+    titleEl.classList.remove('scrolled');
+  } else if (currentScrollY > lastScrollY) {
+    hintEl.classList.add('hidden');
+    titleEl.classList.add('scrolled');
+  } else if (currentScrollY < lastScrollY) {
+    hintEl.classList.remove('hidden');
+    titleEl.classList.remove('scrolled');
+  }
+  lastScrollY = currentScrollY;
 }
 window.addEventListener('scroll', computeProgress, { passive:true });
 
@@ -239,11 +252,14 @@ function updateHud(){
   const nearest = Math.round(stepFloat);
   const dist = Math.abs(stepFloat - nearest);
   const opacity = clamp(1 - dist*1.5, 0, 1);
+  const introOpacity = 1 - smoothstep(0, 0.5, stepFloat);
+  const firstStepFadeIn = smoothstep(0.5, 0.8, stepFloat);
+  const valueOpacity = nearest === 1 ? opacity * firstStepFadeIn : opacity;
   numEl.textContent = steps[nearest].n;
   labelEl.textContent = steps[nearest].label;
   numEl.style.display = nearest === 0 ? 'none' : '';
-  numEl.style.opacity = opacity;
-  labelEl.style.opacity = opacity;
+  numEl.style.opacity = valueOpacity;
+  labelEl.style.opacity = nearest === 0 ? introOpacity : valueOpacity;
   scaleEl.innerHTML = nearest === 0
     ? ''
     : `<span class="sw"></span>each dot here stands for about ${SCALE_PER_DOT} arrests`;
@@ -255,11 +271,18 @@ function draw(t_now){
   const { frac, highlight } = currentFrac();
   const dotColor = getComputedStyle(document.documentElement).getPropertyValue('--dot').trim();
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-  const cx = W/2, cy = H*0.47;
+  const canvasTop = canvas.getBoundingClientRect().top;
+  const hudBottom = hudEl.getBoundingClientRect().bottom - canvasTop;
+  const scaleBottom = scaleEl.getBoundingClientRect().bottom - canvasTop;
+  const cy = Math.min(H*0.9, Math.max(hudBottom + Math.max(28, H*0.05), H*0.32));
+  const cloudTop = Math.max(H*0.58, scaleBottom + Math.max(12, H*0.035));
+  const cloudHeight = Math.max(0, H*0.98 - cloudTop);
+  const cx = W/2;
   const band = 55;
   const time = t_now/1000;
 
-  const soloAlpha = clamp(1 - stepFloat, 0, 1);
+  const soloAlpha = 1 - smoothstep(0, 0.5, stepFloat);
+  const revealAlpha = smoothstep(0.05, 0.5, stepFloat);
   if (soloAlpha > 0.01){
     const breathe = 1 + Math.sin(time*1.6)*0.12*motionScale;
     ctx.beginPath();
@@ -276,18 +299,19 @@ function draw(t_now){
   for (let i=0;i<DOT_N;i++){
     const p = pts[i];
     const aliveAlpha = smoothstep(activeCountF+band/2, activeCountF-band/2, i);
-    if (aliveAlpha < 0.01) continue;
+    const dotAlpha = aliveAlpha * revealAlpha;
+    if (dotAlpha < 0.01) continue;
     const hiAlpha = smoothstep(highlightCountF+band/2, highlightCountF-band/2, i);
 
     const baseX = 24 + p.x * (W-48);
-    const baseY = H*0.58 + p.y * (H*0.4);
+    const baseY = cloudTop + p.y * cloudHeight;
     const jitterX = Math.sin(time*p.speed + p.seed) * 7 * motionScale;
     const jitterY = Math.cos(time*p.speed*0.8 + p.seed) * 7 * motionScale;
     const fallY = (1-aliveAlpha) * 70;
     const px = baseX+jitterX, py = baseY+jitterY+fallY;
 
     let r = 1.7 + hiAlpha*1.2 + (hiAlpha>0.5 ? Math.sin(time*2+p.seed)*0.4 : 0);
-    let a = aliveAlpha * (hiAlpha > 0.5 ? 1 : 0.55);
+    let a = dotAlpha * (hiAlpha > 0.5 ? 1 : 0.55);
 
     if (mouse.x !== null){
       const d = Math.hypot(px-mouse.x, py-mouse.y);

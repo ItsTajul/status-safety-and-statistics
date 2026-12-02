@@ -90,10 +90,21 @@ footer a {
 }
 
 .titleblock {
+  position: relative;
+  z-index: 1;
   max-width: 760px;
+  max-height: 50svh;
+  overflow: hidden;
   margin: 0 auto;
-  padding: 9vh 6vw 6vh;
+  padding: clamp(1rem, 5.5svh, 3rem) 6vw 0;
   text-align: center;
+  transition: max-height 0.45s ease, padding-top 0.45s ease, opacity 0.35s ease;
+}
+
+.titleblock.scrolled {
+  max-height: 0;
+  padding-top: 0;
+  opacity: 0;
 }
 
 .titleblock .kicker {
@@ -105,33 +116,40 @@ footer a {
 .titleblock h1 {
   font-family: "Source Serif 4", serif;
   font-weight: 700;
-  font-size: clamp(2.1rem, 5.5vw, 3.4rem);
-  margin: 0.4rem 0;
+  font-size: clamp(1.6rem, min(5vw, 7svh), 3.4rem);
+  line-height: 1.05;
+  margin: 0;
 }
 
 .titleblock .dek {
   color: var(--dim);
-  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-size: clamp(0.9rem, min(2vw, 3.2svh), 1.2rem);
   max-width: 46ch;
-  margin: 0.6rem auto 1.2rem;
+  line-height: 1.35;
+  margin: 0.45rem auto 0.35rem;
 }
 
 .titleblock .byline {
   color: var(--dim);
-  font-size: 0.85rem;
+  font-size: clamp(0.75rem, 1.6svh, 0.85rem);
   letter-spacing: 0.02em;
+  margin: 0;
 }
 
 .wrap {
   position: relative;
   height: 680vh;
+  height: 680svh;
 }
 
 .sticky {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100svh;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .wrap canvas {
@@ -141,14 +159,15 @@ footer a {
   height: 100%;
   display: block;
   cursor: default;
+  z-index: 0;
 }
 
 .hud {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 34%;
-  transform: translateY(-50%);
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 100%;
+  margin: clamp(1rem, 3.5vh, 1.75rem) auto 0;
   padding: 0 6vw;
   text-align: center;
   pointer-events: none;
@@ -157,26 +176,27 @@ footer a {
 .num {
   font-family: "Source Serif 4", serif;
   font-weight: 700;
-  font-size: clamp(2.8rem, 10vw, 6.2rem);
+  font-size: clamp(2rem, min(10vw, 10svh), 6.2rem);
   color: var(--accent);
   line-height: 1;
   margin: 0;
-  transition: opacity 0.15s ease;
 }
 
 .label {
-  font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+  font-size: clamp(0.95rem, min(2.4vw, 3.4svh), 1.4rem);
   color: var(--paper);
   max-width: 30ch;
   margin: 1.1rem auto 0;
   line-height: 1.5;
-  transition: opacity 0.15s ease;
 }
 
 .scale {
-  position: absolute;
-  left: calc(5vw + env(safe-area-inset-left, 0px));
-  top: calc(4vh + env(safe-area-inset-top, 0px));
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: min(220px, calc(100% - 10vw));
+  min-height: 2.8em;
+  margin: clamp(0.35rem, 1vh, 0.75rem) 0 0 calc(5vw + env(safe-area-inset-left, 0px));
   text-align: left;
   font-size: 0.8rem;
   color: var(--dim);
@@ -200,9 +220,9 @@ footer a {
   right: 0;
   bottom: calc(1.2vh + env(safe-area-inset-bottom, 0px));
   text-align: center;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   color: var(--dim);
-  opacity: 0.7;
+  opacity: 0.9;
   transition: opacity 0.5s ease;
 }
 
@@ -218,6 +238,12 @@ footer a {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.progress.visible {
+  opacity: 1;
 }
 
 .progress span {
@@ -232,8 +258,9 @@ footer a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .num,
-  .label {
+  .titleblock,
+  .hint,
+  .progress {
     transition: none;
   }
 }
