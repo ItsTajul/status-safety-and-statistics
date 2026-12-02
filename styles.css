@@ -59,18 +59,23 @@ body {
   font-family: "IBM Plex Sans", sans-serif;
 }
 
-h2 {
+.section h2 {
   font-family: "Source Serif 4", serif;
   font-weight: 600;
   font-size: clamp(1.6rem, 3.4vw, 2.3rem);
   margin: 0 0 0.9rem;
 }
 
-p {
+.titleblock p,
+.section p,
+footer p {
   line-height: 1.6;
 }
 
-a {
+.titleblock a,
+.section a,
+.embed-fallback a,
+footer a {
   color: var(--accent);
 }
 
@@ -129,7 +134,7 @@ a {
   overflow: hidden;
 }
 
-canvas {
+.wrap canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -233,7 +238,7 @@ canvas {
   }
 }
 
-nav {
+body > nav {
   position: sticky;
   top: 0;
   z-index: 5;
@@ -246,7 +251,7 @@ nav {
   overflow-x: auto;
 }
 
-nav a {
+body > nav a {
   color: var(--dim);
   text-decoration: none;
   font-size: 0.85rem;
@@ -255,7 +260,7 @@ nav a {
   padding-bottom: 0.2rem;
 }
 
-nav a:hover {
+body > nav a:hover {
   color: var(--paper);
   border-color: var(--accent);
 }
